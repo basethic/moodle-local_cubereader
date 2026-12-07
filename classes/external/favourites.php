@@ -23,7 +23,7 @@ final class favourites extends \core_external\external_api {
         if (!in_array($action, ['list', 'add', 'remove'], true)) {
             throw new \invalid_parameter_exception('Invalid favourite action');
         }
-        $name = 'local_cubereader_saved_' . $cmid;
+        $name = \local_cubereader\saved_words::name($cmid);
         $items = json_decode(get_user_preferences($name, '[]', $USER->id), true);
         if (!is_array($items)) { $items = []; }
         $items = array_values(array_filter($items, 'is_string'));
@@ -40,7 +40,11 @@ final class favourites extends \core_external\external_api {
             $items = array_values(array_filter($items, static fn($word) => $word !== $surface));
             if ($action === 'add') { array_unshift($items, $surface); }
             $items = array_slice($items, 0, 150);
-            set_user_preference($name, json_encode($items, JSON_UNESCAPED_UNICODE), $USER->id);
+            if ($items) {
+                set_user_preference($name, json_encode($items, JSON_UNESCAPED_UNICODE), $USER->id);
+            } else {
+                \local_cubereader\saved_words::remove($cmid, (int)$USER->id);
+            }
         }
         return ['payload' => json_encode($items, JSON_UNESCAPED_UNICODE)];
     }

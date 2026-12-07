@@ -269,3 +269,8 @@ $string['batchadoptbutton'] = 'Приеми новата версия';
 
 $string['privacy:batchitems'] = 'Пакетно създадени упражнения и извършил редактор';
 $string['privacy:batchkey'] = 'Постоянен идентификатор на импортираното упражнение';
+
+$string['privacy:savedwords'] = 'Личен речник, запазен за конкретна учебна дейност в Moodle.';
+$string['privacy:saveduserid'] = 'Собственик на списъка със запазени думи.';
+$string['privacy:savedcontext'] = 'Име на настройката, съдържащо идентификатора на учебната дейност.';
+$string['privacy:savedvalue'] = 'JSON списък на думите и изразите, запазени от потребителя.';

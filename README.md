@@ -25,7 +25,7 @@ The original synthetic "Library visit" Page demo contains five curated vocabular
 
 ## Privacy and safety
 
-AI calls send selected words/phrases, nearby sentence context, CEFR and accent to the configured provider, not to Cube.bg by default. Keep keys server-side. Local data includes dictionary content, editorial user IDs, quota counters, batch status, pronunciation files and learner saved-word preferences. The current Privacy API covers several tables and external AI metadata, but saved-word preferences still require complete contextual export/deletion and integration tests before Marketplace submission. Do not claim production privacy certification. See SECURITY.md and PUBLICATION-CHECKLIST.md.
+AI calls send selected words/phrases, nearby sentence context, CEFR and accent to the configured provider, not to Cube.bg by default. Keep keys server-side. Local data includes dictionary content, editorial user IDs, quota counters, batch status, pronunciation files and learner saved-word preferences. The privacy review adds context-scoped discovery, export, erasure and activity-deletion cleanup of saved vocabulary, including legacy orphaned preferences. These changes retain the existing preference storage and require real-Moodle integration validation before Marketplace submission. Do not claim production privacy certification. See SECURITY.md and PUBLICATION-CHECKLIST.md.
 
 ## Development
 

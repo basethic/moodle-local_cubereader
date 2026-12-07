@@ -5,7 +5,8 @@ defined('MOODLE_INTERNAL') || die();
 final class observer {
     public static function module_deleted(\core\event\course_module_deleted $event): void {
         global $DB;
-        foreach (['entry', 'audio', 'page'] as $suffix) {
+        saved_words::remove_module((int)$event->objectid);
+        foreach (['entry', 'audio', 'page', 'batchitem'] as $suffix) {
             $DB->delete_records('local_cubereader_' . $suffix, ['cmid' => $event->objectid]);
         }
     }
