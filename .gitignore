@@ -1,0 +1,13 @@
+node_modules/
+vendor/
+.env
+.env.*
+*.log
+*.zip
+*.wav
+*.mp3
+*.m4a
+*.ogg
+.phpunit.result.cache
+coverage/
+.DS_Store
