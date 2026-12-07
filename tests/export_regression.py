@@ -9,7 +9,8 @@ results = []
 output = Path(os.environ['CUBEREADER_TEST_OUTPUT']) if os.environ.get('CUBEREADER_TEST_OUTPUT') else None
 if output: output.mkdir(parents=True, exist_ok=True)
 def run(case, download='', batch=''):
-    p = subprocess.run(php + [str(root / 'export_preflight_standalone.php'), case, download, batch], text=True, capture_output=True, check=True)
+    p = subprocess.run(php + [str(root / 'export_preflight_standalone.php'), case, download, batch], text=True, capture_output=True, check=False)
+    assert p.returncode == 0, f'Export route failed ({case}): {p.stderr}'
     assert not p.stderr, p.stderr
     return p.stdout
 
