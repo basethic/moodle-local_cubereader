@@ -1,0 +1,44 @@
+name: Source review
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PHP, XML and JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          php --version
+          find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+          python3 -c "import pathlib,xml.etree.ElementTree as E; [E.parse(p) for p in pathlib.Path('db').glob('*.xml')]"
+          find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
+      - name: Source-only scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import pathlib,re
+          files=[p for p in pathlib.Path('.').rglob('*') if p.is_file() and '.git' not in p.parts]
+          bad=[]
+          for p in files:
+              if p.suffix.lower() in {'.wav','.mp3','.m4a','.ogg','.zip','.pem','.key'} or p.name.endswith(('.wav.php','.mp3.php','.png.php','.jpg.php')) or p.stat().st_size>500000:
+                  bad.append(str(p)); continue
+              data=p.read_bytes()
+              if re.search(rb'https?://[a-zA-Z0-9._-]+\.cube\.bg(?=[/:?#\s\x22\x27]|$)',data,re.I) or re.search(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',data):
+                  bad.append(str(p))
+          print(f'Scanned {len(files)} source files; {len(bad)} scope findings')
+          if bad: raise SystemExit('Review files: '+', '.join(bad))
+          PYTHON
+      - name: Verify component and declared dependency
+        run: |
+          php -r 'define("MOODLE_INTERNAL", true); define("MATURITY_ALPHA", 50); $plugin = new stdClass; require "version.php"; if ($plugin->component !== "mod_cubereader" || $plugin->dependencies["local_cubereader"] !== 2026101603) exit(1); echo "Component/dependency declaration verified\n";'

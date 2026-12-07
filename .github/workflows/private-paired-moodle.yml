@@ -1,0 +1,100 @@
+name: Private paired Moodle integration
+on:
+  push:
+    branches: [review/moodle-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    name: Moodle ${{ matrix.moodle }} / PHP 8.3 / PostgreSQL 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        moodle: ['v4.5.17', 'v5.3.2']
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: moodle
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: plugin
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, mbstring, intl, xml, zip, gd, curl, sodium, soap, exif, fileinfo
+          ini-values: max_input_vars=5000, memory_limit=1024M
+          coverage: none
+          tools: composer:v2
+      - name: Fetch official Moodle release
+        env:
+          MOODLE_TAG: ${{ matrix.moodle }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$MOODLE_TAG" https://github.com/moodle/moodle.git moodle
+          git -C moodle rev-parse HEAD
+      - name: Install exact paired source snapshots
+        run: |
+          set -euo pipefail
+          root=moodle
+          if test -d moodle/public/mod; then root=moodle/public; fi
+          mkdir -p "$root/local/cubereader" "$root/mod/cubereader"
+          rsync -a --exclude=.git --exclude=.github --exclude=ci-companion plugin/ "$root/local/cubereader/"
+          rsync -a --exclude=.github plugin/ci-companion/ "$root/mod/cubereader/"
+          grep '\$plugin->component' "$root/local/cubereader/version.php" "$root/mod/cubereader/version.php"
+          echo "MOODLE_WEBROOT=$root" >> "$GITHUB_ENV"
+          echo "Paired mod source commit: 2aaa620a871f456f3428e6cd8f715d7a4677ecb8"
+      - name: Install official development dependencies
+        working-directory: moodle
+        run: composer install --prefer-dist --no-interaction
+      - name: Configure disposable database and PHPUnit environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moodledata" "$RUNNER_TEMP/phpunitdata"
+          cat > moodle/config.php <<'PHP'
+          <?php
+          unset($CFG);
+          global $CFG;
+          $CFG = new stdClass();
+          $CFG->dbtype = 'pgsql';
+          $CFG->dblibrary = 'native';
+          $CFG->dbhost = '127.0.0.1';
+          $CFG->dbname = 'moodle';
+          $CFG->dbuser = 'postgres';
+          $CFG->dbpass = '';
+          $CFG->prefix = 'mdl_';
+          $CFG->dboptions = ['dbpersist' => false, 'dbport' => '5432', 'dbsocket' => false];
+          $CFG->wwwroot = 'http://localhost:8000';
+          $CFG->dataroot = getenv('RUNNER_TEMP') . '/moodledata';
+          $CFG->phpunit_dataroot = getenv('RUNNER_TEMP') . '/phpunitdata';
+          $CFG->phpunit_prefix = 'phpu_';
+          $CFG->directorypermissions = 02770;
+          $CFG->admin = 'admin';
+          require_once(__DIR__ . '/lib/setup.php');
+          PHP
+          php "$MOODLE_WEBROOT/admin/tool/phpunit/cli/init.php" --disable-composer
+      - name: Run context/privacy and source tests against actual Moodle
+        run: |
+          set -euo pipefail
+          cd moodle
+          vendor/bin/phpunit --testsuite local_cubereader_testsuite --log-junit "$RUNNER_TEMP/cubereader-junit.xml"
+      - name: Preserve test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cubereader-junit-${{ matrix.moodle }}
+          path: ${{ runner.temp }}/cubereader-junit.xml
+          if-no-files-found: warn
+          retention-days: 7

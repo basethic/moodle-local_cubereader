@@ -1,0 +1,5 @@
+PRIVATE TEST FIXTURE ONLY. Do not merge this branch.
+Companion repository: basethic/moodle-mod_cubereader
+Exact source commit: 2aaa620a871f456f3428e6cd8f715d7a4677ecb8
+Source snapshot tree: d1888647c6b7ad42924a0ec49f1c1d17f89dc72f
+This fixture avoids using any cross-repository token. The production sites are not contacted.
