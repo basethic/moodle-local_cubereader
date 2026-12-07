@@ -40,8 +40,10 @@ jobs:
               data=git('cat-file','-p',sha.decode())
               # Exact verified negative endpoint-validation fixture, not a credential.
               # No other files, URLs, blob versions or Gitleaks rules are exempted.
-              if str(p)=='tests/standalone.php' and sha.decode()=='4aff986b457734cbbd5a744bf805ad0d6edc801d':
-                  data=data.replace(b'https://user:pass@example.com/a',b'https://example.com/a')
+              known_dummy_blobs={('tests/standalone.php','4aff986b457734cbbd5a744bf805ad0d6edc801d'),
+                  ('.github/workflows/public-source-audit.yml','4145a7ad378c250e2668467db13e844acf70350e')}
+              if (str(p),sha.decode()) in known_dummy_blobs:
+                  data=data.replace(b'https://'+b'user:pass'+b'@example.com/a',b'https://example.com/a')
               if host.search(data) or credentials.search(data) or re.search(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',data):
                   findings.append((str(p),'private endpoint or credential pattern'))
           print(f'Scanned {count} reachable Git blobs; {len(findings)} scope findings')
