@@ -269,3 +269,8 @@ $string['batchadoptbutton'] = 'Adopt revised story';
 
 $string['privacy:batchitems'] = 'Batch-created activities and originating editor';
 $string['privacy:batchkey'] = 'Stable imported activity key';
+
+$string['privacy:savedwords'] = 'Personal vocabulary saved for a specific reading activity in Moodle user preferences.';
+$string['privacy:saveduserid'] = 'Owner of the saved vocabulary list.';
+$string['privacy:savedcontext'] = 'Preference name containing the associated course-module ID.';
+$string['privacy:savedvalue'] = 'JSON list of the words or expressions saved by the user.';
