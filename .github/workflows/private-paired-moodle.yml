@@ -23,7 +23,7 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        options: --health-cmd "pg_isready -U postgres -d moodle" --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,6 +58,10 @@ jobs:
       - name: Install official development dependencies
         working-directory: moodle
         run: composer install --prefer-dist --no-interaction
+      - name: Prepare required Moodle test locale
+        run: |
+          sudo locale-gen en_AU.UTF-8
+          php -r 'if (!setlocale(LC_ALL, "en_AU.UTF-8")) { exit(1); }'
       - name: Configure disposable database and PHPUnit environment
         shell: bash
         run: |
