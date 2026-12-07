@@ -4,7 +4,7 @@ CubeReader is a self-hosted interactive language-reading toolkit developed for C
 
 ## Status and scope
 
-**0.5.0 alpha — private Community source review.** Imported from build 2026101603 with source-distribution changes. Declared minimum Moodle 4.5; a clean real-Moodle integration matrix is still required. Do not deploy this review over a production installation. The public release must receive its own tested release/build number. The current implementation supports English to Bulgarian and British English, CEFR A1–B2, not arbitrary languages.
+**Community source preview — based on 0.5.0 alpha (build 2026101603).** The paired plugins have passed a clean Moodle 4.5.17 and 5.3.2 PHPUnit integration matrix on PHP 8.3/PostgreSQL 17, including the saved-vocabulary privacy tests. This is an experimental source preview, not a tagged production-ready installation release or an approved Marketplace listing. Install on staging only; do not overwrite an existing CubeReader installation. A separately versioned installable release remains a future milestone. See [source preview evidence and limits](SOURCE-PREVIEW.md). The current implementation supports English to Bulgarian and British English, CEFR A1–B2, not arbitrary languages.
 
 - Context-bound vocabulary cards with IPA, translation, examples and optional phrase selection.
 - Manual editorial review, cached results and preparation of missing vocabulary.
@@ -25,11 +25,11 @@ The original synthetic "Library visit" Page demo contains five curated vocabular
 
 ## Privacy and safety
 
-AI calls send selected words/phrases, nearby sentence context, CEFR and accent to the configured provider, not to Cube.bg by default. Keep keys server-side. Local data includes dictionary content, editorial user IDs, quota counters, batch status, pronunciation files and learner saved-word preferences. The privacy review adds context-scoped discovery, export, erasure and activity-deletion cleanup of saved vocabulary, including legacy orphaned preferences. These changes retain the existing preference storage and require real-Moodle integration validation before Marketplace submission. Do not claim production privacy certification. See SECURITY.md and PUBLICATION-CHECKLIST.md.
+AI calls send selected words/phrases, nearby sentence context, CEFR and accent to the configured provider, not to Cube.bg by default. Keep keys server-side. Local data includes dictionary content, editorial user IDs, quota counters, batch status, pronunciation files and learner saved-word preferences. The privacy review adds context-scoped discovery, export, erasure and activity-deletion cleanup of saved vocabulary, including legacy orphaned preferences. These changes retain the existing preference storage and passed the scoped real-Moodle integration tests. Course text sent to an external provider can itself contain personal or confidential information; the operator must assess the content and provider policy before enabling AI. Other privacy and deployment checks remain open. Do not claim production privacy certification. See SECURITY.md and PUBLICATION-CHECKLIST.md.
 
 ## Development
 
-This repository includes PHP and browser regression fixtures. The initial CI checks syntax, XML and isolated PHP contracts; the browser suites require Playwright/RequireJS and additional fixtures. Full Moodle PHPUnit, database compatibility, backup/restore, roles and mobile/theme tests are separate release gates. Synthetic tones in the audio import tests are byte-level fixtures, not speech.
+This repository includes PHP and browser regression fixtures. CI checks syntax, XML and isolated PHP contracts. Scoped Moodle PHPUnit integration passed on the two stated versions. Four isolated Chromium practice fixtures passed; this does not establish compatibility with every theme or mobile app. Broader database compatibility, actual-theme accessibility, backup/restore and comprehensive role/security tests remain separate release gates. Synthetic tones in the audio import tests are byte-level fixtures, not speech.
 
 ## License
 
