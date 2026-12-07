@@ -32,9 +32,12 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
         set_user_preference(saved_words::name($two->cmid), '["window"]', $a->id);
         set_user_preference('unrelated_plugin_preference', 'keep', $a->id);
 
-        $contexts = provider::get_contexts_for_userid($a->id)->get_contextids();
-        $this->assertContains($ctx1->id, $contexts);
-        $this->assertContains($ctx2->id, $contexts);
+        // Compare numeric IDs, not PHP's driver-dependent int/string representation.
+        $contexts = array_map('intval', provider::get_contexts_for_userid($a->id)->get_contextids());
+        $expected = [(int)$ctx1->id, (int)$ctx2->id];
+        sort($contexts);
+        sort($expected);
+        $this->assertSame($expected, $contexts, 'Only the two expected activity contexts must be discovered.');
         $list = new userlist($ctx1, 'local_cubereader');
         provider::get_users_in_context($list);
         $this->assertEqualsCanonicalizing([$a->id, $b->id], $list->get_userids());
@@ -79,7 +82,11 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
         // Simulate an existing record left behind by a pre-fix installation.
         set_user_preference(saved_words::name($page->cmid), '["legacy"]', $user->id);
         $context = \context_user::instance($user->id);
-        $this->assertContains($context->id, provider::get_contexts_for_userid($user->id)->get_contextids());
+        $contexts = array_map('intval', provider::get_contexts_for_userid($user->id)->get_contextids());
+        $expected = [(int)$context->id, (int)\context_module::instance($other->cmid)->id];
+        sort($contexts);
+        sort($expected);
+        $this->assertSame($expected, $contexts, 'Discover both the orphan user context and the surviving activity.');
         $approved = new approved_contextlist($user, 'local_cubereader', [$context->id]);
         provider::export_user_data($approved);
         $data = writer::with_context($context)->get_data([get_string('pluginname', 'local_cubereader')]);
