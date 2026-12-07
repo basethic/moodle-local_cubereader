@@ -20,7 +20,7 @@ namespace local_cubereader {
 }
 namespace {
     if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-    define('MOODLE_INTERNAL', true); define('PARAM_INT', 1); define('PARAM_ALPHA', 2); define('PARAM_ALPHANUMEXT', 3); define('PARAM_ALPHANUM', 4);
+    define('MOODLE_INTERNAL', true); define('PARAM_INT', 1); define('PARAM_ALPHA', 2); define('PARAM_ALPHANUMEXT', 3); define('PARAM_ALPHANUM', 4); define('PARAM_BOOL', 5);
     $fixture = require(__DIR__ . '/fixture.php');
     $plugin = $fixture['plugin'];
     $CFG = (object)['libdir' => __DIR__ . '/lib'];
