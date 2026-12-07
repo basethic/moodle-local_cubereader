@@ -34,7 +34,7 @@ jobs:
               if p.suffix.lower() in {'.wav','.mp3','.m4a','.ogg','.zip','.pem','.key'} or p.name.endswith(('.wav.php','.mp3.php','.png.php','.jpg.php')) or p.stat().st_size>500000:
                   bad.append(str(p)); continue
               data=p.read_bytes()
-              if re.search(rb'https?://[a-zA-Z0-9._-]+\.cube\.bg(?=[/:?#\s"']|$)',data,re.I) or re.search(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',data):
+              if re.search(rb'https?://[a-zA-Z0-9._-]+\.cube\.bg(?=[/:?#\s\x22\x27]|$)',data,re.I) or re.search(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',data):
                   bad.append(str(p))
           print(f'Scanned {len(files)} source files; {len(bad)} scope findings')
           if bad: raise SystemExit('Review files: '+', '.join(bad))
