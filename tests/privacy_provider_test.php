@@ -15,7 +15,7 @@ use local_cubereader\privacy\provider;
  * @covers \local_cubereader\saved_words
  * @covers \local_cubereader\observer
  */
-final class privacy_provider_test extends \advanced_testcase {
+final class privacy_provider_test extends \core_privacy\tests\provider_testcase {
     public function test_saved_words_contexts_export_and_erasure(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
